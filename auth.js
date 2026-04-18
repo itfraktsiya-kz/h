@@ -1,5 +1,5 @@
 // ============================================================================
-// AUTH.JS - СИСТЕМА АВТОРИЗАЦИИ (Firebase + Google OAuth)
+// AUTH.JS - СИСТЕМА АВТОРИЗАЦИИ (Firebase + Google OAuth + Mobile Fallback)
 // ============================================================================
 
 // Импорт Firebase модулей
@@ -18,9 +18,146 @@ const firebaseConfig = {
 };
 
 // Инициализация Firebase
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const provider = new GoogleAuthProvider();
+let app;
+let auth;
+let provider;
+let firebaseInitialized = false;
+
+try {
+    app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    provider = new GoogleAuthProvider();
+    firebaseInitialized = true;
+    console.log("✅ Firebase инициализирован успешно");
+} catch (error) {
+    console.warn("⚠️ Ошибка инициализации Firebase:", error.message);
+    console.log("📱 Используется локальный режим авторизации (без Firebase)");
+    firebaseInitialized = false;
+}
+
+// ============================================================================
+// ЛОКАЛЬНОЕ ХРАНИЛИЩЕ ДЛЯ FALLBACK (КОГДА FIREBASE НЕ ДОСТУПЕН)
+// ============================================================================
+
+class LocalAuthManager {
+    constructor() {
+        this.users = JSON.parse(localStorage.getItem('finapp_local_users') || '[]');
+    }
+    
+    saveUsers() {
+        localStorage.setItem('finapp_local_users', JSON.stringify(this.users));
+    }
+    
+    findUserByEmail(email) {
+        return this.users.find(u => u.email === email);
+    }
+    
+    findUserById(id) {
+        return this.users.find(u => u.uid === id);
+    }
+    
+    async register(email, password, name) {
+        // Валидация
+        if (!email || !password || !name) {
+            return { success: false, error: 'Заполните все поля' };
+        }
+        if (password.length < 6) {
+            return { success: false, error: 'Пароль должен быть не менее 6 символов' };
+        }
+        if (this.findUserByEmail(email)) {
+            return { success: false, error: 'Пользователь с таким email уже существует' };
+        }
+        
+        const userData = {
+            uid: `local_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+            email: email,
+            name: name,
+            authProvider: 'local',
+            createdAt: new Date().toISOString(),
+            settings: {
+                language: 'ru',
+                theme: 'dark',
+                currency: '₸'
+            },
+            fincoin: 0,
+            xp: 0,
+            level: 1
+        };
+        
+        // Сохраняем пароль (только для локального режима!)
+        this.users.push({ ...userData, password });
+        this.saveUsers();
+        
+        localStorage.setItem(`finapp_user_${userData.uid}`, JSON.stringify(userData));
+        localStorage.setItem('finapp_current_user_id', userData.uid);
+        
+        return { success: true, user: userData };
+    }
+    
+    async login(email, password) {
+        const user = this.findUserByEmail(email);
+        if (!user) {
+            return { success: false, error: 'Пользователь не найден' };
+        }
+        if (user.password !== password) {
+            return { success: false, error: 'Неверный пароль' };
+        }
+        
+        const userData = {
+            uid: user.uid,
+            email: user.email,
+            name: user.name,
+            authProvider: 'local',
+            createdAt: user.createdAt,
+            settings: user.settings || { language: 'ru', theme: 'dark', currency: '₸' },
+            fincoin: user.fincoin || 0,
+            xp: user.xp || 0,
+            level: user.level || 1
+        };
+        
+        localStorage.setItem(`finapp_user_${user.uid}`, JSON.stringify(userData));
+        localStorage.setItem('finapp_current_user_id', user.uid);
+        
+        return { success: true, user: userData };
+    }
+    
+    async loginWithGoogle() {
+        // Демо-режим Google
+        const googleUser = {
+            uid: `google_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`,
+            email: `user_${Date.now()}@gmail.com`,
+            name: `Google_User_${Math.floor(Math.random() * 1000)}`,
+            authProvider: 'google',
+            createdAt: new Date().toISOString(),
+            settings: {
+                language: 'ru',
+                theme: 'dark',
+                currency: '₸'
+            },
+            fincoin: 0,
+            xp: 0,
+            level: 1
+        };
+        
+        localStorage.setItem(`finapp_user_${googleUser.uid}`, JSON.stringify(googleUser));
+        localStorage.setItem('finapp_current_user_id', googleUser.uid);
+        
+        return { success: true, user: googleUser };
+    }
+    
+    async logout() {
+        localStorage.removeItem('finapp_current_user_id');
+        return { success: true };
+    }
+    
+    getUser() {
+        const userId = localStorage.getItem('finapp_current_user_id');
+        if (!userId) return null;
+        const userData = localStorage.getItem(`finapp_user_${userId}`);
+        if (!userData) return null;
+        return JSON.parse(userData);
+    }
+}
 
 // ============================================================================
 // КЛАСС АУТЕНТИФИКАЦИИ
@@ -30,11 +167,24 @@ class AuthManager {
     constructor() {
         this.currentUser = null;
         this.isAuthenticated = false;
-        this.auth = auth;
+        this.auth = firebaseInitialized ? auth : null;
+        this.useLocal = !firebaseInitialized;
+        this.localAuth = new LocalAuthManager();
     }
 
     // Регистрация через email/пароль
     async register(email, password, name) {
+        // Если Firebase не инициализирован, используем локальный режим
+        if (this.useLocal || !this.auth) {
+            console.log("📱 Используем локальную регистрацию");
+            const result = await this.localAuth.register(email, password, name);
+            if (result.success) {
+                this.currentUser = result.user;
+                this.isAuthenticated = true;
+            }
+            return result;
+        }
+        
         try {
             // Валидация
             if (!email || !password || !name) {
@@ -80,6 +230,14 @@ class AuthManager {
             return { success: true, user: this.currentUser };
         } catch (error) {
             console.error('Registration error:', error);
+            
+            // Если Firebase ошибка, пробуем локальный режим
+            if (error.code === 'auth/network-request-failed' || error.code === 'auth/internal-error') {
+                console.log("🔄 Сетевая ошибка, переключаемся на локальный режим");
+                this.useLocal = true;
+                return await this.localAuth.register(email, password, name);
+            }
+            
             let errorMessage = 'Ошибка регистрации';
             if (error.code === 'auth/email-already-in-use') {
                 errorMessage = 'Пользователь с таким email уже существует';
@@ -87,6 +245,8 @@ class AuthManager {
                 errorMessage = 'Неверный формат email';
             } else if (error.code === 'auth/weak-password') {
                 errorMessage = 'Слишком слабый пароль';
+            } else if (error.code === 'auth/network-request-failed') {
+                errorMessage = 'Нет подключения к интернету. Проверьте соединение.';
             }
             return { success: false, error: errorMessage };
         }
@@ -94,6 +254,17 @@ class AuthManager {
 
     // Вход через email/пароль
     async login(email, password) {
+        // Если Firebase не инициализирован, используем локальный режим
+        if (this.useLocal || !this.auth) {
+            console.log("📱 Используем локальный вход");
+            const result = await this.localAuth.login(email, password);
+            if (result.success) {
+                this.currentUser = result.user;
+                this.isAuthenticated = true;
+            }
+            return result;
+        }
+        
         try {
             const userCredential = await signInWithEmailAndPassword(this.auth, email, password);
             const firebaseUser = userCredential.user;
@@ -131,6 +302,14 @@ class AuthManager {
             return { success: true, user: this.currentUser };
         } catch (error) {
             console.error('Login error:', error);
+            
+            // Если Firebase ошибка, пробуем локальный режим
+            if (error.code === 'auth/network-request-failed' || error.code === 'auth/internal-error') {
+                console.log("🔄 Сетевая ошибка, переключаемся на локальный режим");
+                this.useLocal = true;
+                return await this.localAuth.login(email, password);
+            }
+            
             let errorMessage = 'Ошибка входа';
             if (error.code === 'auth/user-not-found') {
                 errorMessage = 'Пользователь не найден';
@@ -138,6 +317,8 @@ class AuthManager {
                 errorMessage = 'Неверный пароль';
             } else if (error.code === 'auth/invalid-email') {
                 errorMessage = 'Неверный формат email';
+            } else if (error.code === 'auth/too-many-requests') {
+                errorMessage = 'Слишком много попыток. Попробуйте позже.';
             }
             return { success: false, error: errorMessage };
         }
@@ -145,6 +326,17 @@ class AuthManager {
 
     // Вход через Google
     async loginWithGoogle() {
+        // Если Firebase не инициализирован, используем локальный демо-режим
+        if (this.useLocal || !this.auth) {
+            console.log("📱 Используем локальный Google вход (демо-режим)");
+            const result = await this.localAuth.loginWithGoogle();
+            if (result.success) {
+                this.currentUser = result.user;
+                this.isAuthenticated = true;
+            }
+            return result;
+        }
+        
         try {
             const result = await signInWithPopup(this.auth, provider);
             const firebaseUser = result.user;
@@ -183,14 +375,24 @@ class AuthManager {
             return { success: true, user: this.currentUser };
         } catch (error) {
             console.error('Google login error:', error);
-            return { success: false, error: error.message };
+            
+            // Если ошибка (например, popup заблокирован), используем локальный режим
+            console.log("🔄 Ошибка Google, переключаемся на локальный демо-режим");
+            const result = await this.localAuth.loginWithGoogle();
+            if (result.success) {
+                this.currentUser = result.user;
+                this.isAuthenticated = true;
+            }
+            return result;
         }
     }
 
     // Выход из системы
     async logout() {
         try {
-            await signOut(this.auth);
+            if (this.auth && !this.useLocal) {
+                await signOut(this.auth);
+            }
             localStorage.removeItem('finapp_current_user_id');
             this.currentUser = null;
             this.isAuthenticated = false;
@@ -203,6 +405,16 @@ class AuthManager {
 
     // Получение текущего пользователя
     getUser() {
+        if (this.currentUser) return this.currentUser;
+        
+        const userId = localStorage.getItem('finapp_current_user_id');
+        if (!userId) return null;
+        
+        const userData = localStorage.getItem(`finapp_user_${userId}`);
+        if (!userData) return null;
+        
+        this.currentUser = JSON.parse(userData);
+        this.isAuthenticated = true;
         return this.currentUser;
     }
 
@@ -213,8 +425,8 @@ class AuthManager {
         }
         
         try {
-            // Обновление в Firebase
-            if (data.name && this.auth.currentUser) {
+            // Обновление в Firebase (если доступен)
+            if (this.auth && !this.useLocal && data.name && this.auth.currentUser) {
                 await updateProfile(this.auth.currentUser, {
                     displayName: data.name
                 });
@@ -401,6 +613,7 @@ function showNotification(message, type = 'success') {
             notification.classList.remove('show');
         }, 3000);
     } else {
+        console.log(`[${type}] ${message}`);
         alert(message);
     }
 }
@@ -542,7 +755,7 @@ async function handleGoogleLogin() {
         showApp();
         authManager.updateUIAfterLogin();
     } else {
-        showNotification(result.error, 'error');
+        showNotification(result.error || 'Ошибка входа через Google', 'error');
     }
 }
 
@@ -557,40 +770,51 @@ async function handleLogout() {
 }
 
 // ============================================================================
-// СЛУШАТЕЛЬ СОСТОЯНИЯ АУТЕНТИФИКАЦИИ FIREBASE
+// СЛУШАТЕЛЬ СОСТОЯНИЯ АУТЕНТИФИКАЦИИ FIREBASE (только если Firebase инициализирован)
 // ============================================================================
 
-onAuthStateChanged(auth, async (user) => {
-    if (user) {
-        // Пользователь авторизован
-        const userId = user.uid;
-        const savedData = localStorage.getItem(`finapp_user_${userId}`);
-        
-        if (savedData) {
-            authManager.currentUser = JSON.parse(savedData);
-            authManager.isAuthenticated = true;
-            showApp();
-            authManager.updateUIAfterLogin();
+if (firebaseInitialized && auth) {
+    onAuthStateChanged(auth, async (user) => {
+        if (user && !authManager.useLocal) {
+            // Пользователь авторизован в Firebase
+            const userId = user.uid;
+            const savedData = localStorage.getItem(`finapp_user_${userId}`);
+            
+            if (savedData) {
+                authManager.currentUser = JSON.parse(savedData);
+                authManager.isAuthenticated = true;
+                showApp();
+                authManager.updateUIAfterLogin();
+            }
+        } else if (!user && !authManager.useLocal) {
+            // Пользователь не авторизован в Firebase, проверяем локального
+            const localUser = authManager.getUser();
+            if (!localUser) {
+                hideApp();
+            }
         }
-    } else {
-        // Пользователь не авторизован
-        const currentUserId = localStorage.getItem('finapp_current_user_id');
-        if (currentUserId && !authManager.currentUser) {
-            // Проверяем, не вышли ли мы вручную
-            localStorage.removeItem('finapp_current_user_id');
-        }
-        authManager.currentUser = null;
-        authManager.isAuthenticated = false;
-        hideApp();
+    });
+} else {
+    // Если Firebase не инициализирован, проверяем локального пользователя
+    const localUser = authManager.getUser();
+    if (localUser) {
+        showApp();
+        authManager.updateUIAfterLogin();
     }
-});
+}
 
 // ============================================================================
 // ИНИЦИАЛИЗАЦИЯ
 // ============================================================================
 
 function initAuth() {
-    console.log('🔐 Инициализация системы авторизации Firebase...');
+    console.log('🔐 Инициализация системы авторизации...');
+    
+    if (firebaseInitialized) {
+        console.log('✅ Firebase режим (онлайн)');
+    } else {
+        console.log('📱 Локальный режим (офлайн/демо)');
+    }
     
     setupAuthTabs();
     
@@ -644,3 +868,4 @@ if (document.readyState === 'loading') {
 
 // Экспортируем для использования в других скриптах
 window.authManager = authManager;
+window.showNotification = showNotification;
