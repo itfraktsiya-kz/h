@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>FinanceMind - Управление финансами</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- КНОПКА ПЕРЕКЛЮЧЕНИЯ ТЕМЫ -->
+    <div class="theme-toggle-wrapper">
+        <button id="themeToggleBtn" class="theme-toggle-btn" aria-label="Switch Theme">
+            <i class="fas fa-moon"></i>
+            <i class="fas fa-sun" style="display: none;"></i>
+        </button>
+    </div>
+
+    <div class="app-container">
+        <!-- СТРАНИЦА ВХОДА/РЕГИСТРАЦИИ -->
+        <div id="authPage" class="auth-page">
+            <div class="auth-container">
+                <!-- Карточка входа -->
+                <div id="loginCard" class="auth-card">
+                    <div class="auth-header">
+                        <h2>Добро пожаловать</h2>
+                        <p>Войдите в свой аккаунт</p>
+                    </div>
+                    
+                    <div class="auth-input-group">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="loginEmailInput" placeholder="Email">
+                    </div>
+                    
+                    <div class="auth-input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="loginPasswordInput" placeholder="Пароль">
+                    </div>
+                    
+                    <button id="loginSubmitBtn" class="auth-btn">
+                        <i class="fas fa-sign-in-alt"></i> Войти
+                    </button>
+                    
+                    <div class="auth-divider">или</div>
+                    
+                    <button id="googleLoginBtn" class="google-btn">
+                        <i class="fab fa-google"></i> Войти через Google
+                    </button>
+                    
+                    <div class="auth-switch">
+                        Нет аккаунта? <a href="#" id="showRegisterLink">Создать аккаунт</a>
+                    </div>
+                </div>
+                
+                <!-- Карточка регистрации (скрыта по умолчанию) -->
+                <div id="registerCard" class="auth-card" style="display: none;">
+                    <div class="auth-header">
+                        <h2>Создать аккаунт</h2>
+                        <p>Зарегистрируйтесь и начните управлять финансами</p>
+                    </div>
+                    
+                    <div class="auth-input-group">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="registerNameInput" placeholder="Имя">
+                    </div>
+                    
+                    <div class="auth-input-group">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="registerEmailInput" placeholder="Email">
+                    </div>
+                    
+                    <div class="auth-input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="registerPasswordInput" placeholder="Пароль">
+                    </div>
+                    
+                    <div class="auth-input-group">
+                        <i class="fas fa-check-circle"></i>
+                        <input type="password" id="registerConfirmInput" placeholder="Подтвердите пароль">
+                    </div>
+                    
+                    <button id="registerSubmitBtn" class="auth-btn">
+                        <i class="fas fa-user-plus"></i> Зарегистрироваться
+                    </button>
+                    
+                    <div class="auth-divider">или</div>
+                    
+                    <button id="googleRegisterBtn" class="google-btn">
+                        <i class="fab fa-google"></i> Регистрация через Google
+                    </button>
+                    
+                    <div class="auth-switch">
+                        Уже есть аккаунт? <a href="#" id="showLoginLink">Войти</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ОСНОВНОЕ СОДЕРЖИМОЕ (СКРЫТО ДО АВТОРИЗАЦИИ) -->
+        <div id="mainApp" style="display: none;">
+            <nav class="navbar" id="mainNav">
+                <div class="logo">
+                    <a href="#" class="logo-img">
+                        <img src="https://i.ibb.co.com/zVc3hm6L/Chat-GPT-Image-13-2025-13-32-46.png" alt="FinanceMind Logo">
+                    </a>
+                    <span class="logo-text">FinanceMind</span>
+                </div>
+                <ul class="nav-menu">
+                    <li class="nav-item active" data-page="home">
+                        <i class="fas fa-home"></i>
+                        <span>Главная</span>
+                    </li>
+                    <li class="nav-item" data-page="analytics">
+                        <i class="fas fa-chart-pie"></i>
+                        <span>Аналитика</span>
+                    </li>
+                    <li class="nav-item" data-page="banks">
+                        <i class="fas fa-university"></i>
+                        <span>Банки</span>
+                    </li>
+                    <li class="nav-item" data-page="missions">
+                        <i class="fas fa-tasks"></i>
+                        <span>Миссии</span>
+                    </li>
+                    <li class="nav-item" data-page="calendar">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Календарь</span>
+                    </li>
+                    <li class="nav-item" data-page="ai-chat">
+                        <i class="fas fa-robot"></i>
+                        <span>ИИ-Помощник</span>
+                    </li>
+                    <li class="nav-item" data-page="profile">
+                        <i class="fas fa-user-circle"></i>
+                        <span>Кабинет</span>
+                    </li>
+                </ul>
+                <div class="nav-right">
+                    <div class="user-info">
+                        <span id="userNameDisplay">Пользователь</span>
+                        <button id="logoutBtn" class="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i> Выйти
+                        </button>
+                    </div>
+                    <div class="fincoin-balance">
+                        <i class="fas fa-gem"></i>
+                        <span id="fincoinCount">0</span>
+                        <span>FinCoin</span>
+                    </div>
+                    <div class="user-level-badge" id="userLevelBadge">
+                        <i class="fas fa-star"></i>
+                        <span id="userLevelDisplay">Новичок</span>
+                    </div>
+                </div>
+                <button class="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </nav>
+
+            <main class="main-content" id="mainContent">
+                <section id="home-page" class="page active">
+                    <div class="page-header">
+                        <h1>Управляйте своими финансами</h1>
+                        <p>Анализируйте расходы, ставьте цели, зарабатывайте FinCoin</p>
+                    </div>
+                    
+                    <div class="content-grid">
+                        <div class="card welcome-card">
+                            <h2>Добро пожаловать!</h2>
+                            <p>Загружайте банковские отчёты в формате CSV, Excel, PDF или изображения. Система автоматически распознает операции, категоризирует расходы и показывает аналитику.</p>
+                            <button class="btn btn-primary" id="showOnboardingAgain">
+                                <i class="fas fa-play-circle"></i>
+                                <span>Показать инструкцию снова</span>
+                            </button>
+                        </div>
+                        
+                        <div class="card fincoin-card">
+                            <h2><i class="fas fa-gem"></i> Ваш баланс</h2>
+                            <div class="balance-amount">
+                                <span class="balance-number" id="fincoinBalanceDisplay">0</span>
+                                <span class="balance-currency">FinCoin</span>
+                            </div>
+                            <p>Зарабатывайте FinCoin, выполняя миссии</p>
+                        </div>
+                    </div>
+                    
+                    <div class="level-progress-card">
+                        <div class="level-info">
+                            <span class="level-name" id="homeLevelName">Новичок</span>
+                            <span class="level-xp" id="homeLevelXP">0/100 XP</span>
+                        </div>
+                        <div class="progress-bar level-bar">
+                            <div class="progress-fill" id="homeLevelProgress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="missions-preview">
+                        <div class="section-header">
+                            <h2><i class="fas fa-tasks"></i> Активные миссии</h2>
+                            <a href="#" class="view-all-link" data-page="missions">
+                                Все миссии <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                        
+                        <div class="missions-home-container" id="missionsHomeContainer">
+                            <div class="missions-loading">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                <span>Загрузка миссий...</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="goals-overview">
+                        <div class="overview-card">
+                            <div class="overview-item">
+                                <span class="overview-label">Всего целей</span>
+                                <span class="overview-value" id="totalGoals">0</span>
+                            </div>
+                            <div class="overview-item">
+                                <span class="overview-label">Накоплено</span>
+                                <span class="overview-value" id="totalSaved">0 ₸</span>
+                            </div>
+                            <div class="overview-item">
+                                <span class="overview-label">Прогресс</span>
+                                <span class="overview-value" id="overallProgress">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="section-title">
+                        <h2>Финансовые цели</h2>
+                        <button class="btn btn-primary" id="addGoalBtn">
+                            <i class="fas fa-plus"></i>
+                            <span>Добавить цель</span>
+                        </button>
+                    </div>
+                    
+                    <div class="goals-container" id="goalsContainer">
+                        <div class="empty-state">
+                            <i class="fas fa-bullseye"></i>
+                            <p>У вас пока нет целей</p>
+                        </div>
+                    </div>
+                </section>
+                
+                <section id="analytics-page" class="page">
+                    <div class="page-header">
+                        <h1>Аналитика расходов</h1>
+                        <p>Визуализация данных из ваших банковских выписок</p>
+                    </div>
+                    
+                    <div id="insightsContainer" class="insights-container" style="margin-bottom: 2rem;"></div>
+                    
+                    <div class="bank-filter-tabs" id="bankFilterTabs">
+                        <div class="bank-tab active" data-bank="all">Все банки</div>
+                    </div>
+                    
+                    <div class="charts-carousel">
+                        <div class="charts-container" id="chartsContainer">
+                            <div class="chart-slide">
+                                <div class="card chart-card">
+                                    <h2><i class="fas fa-chart-pie" style="color: #ef4444;"></i> Категории расходов</h2>
+                                    <div class="chart-container">
+                                        <canvas id="pieChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chart-slide">
+                                <div class="card chart-card">
+                                    <h2><i class="fas fa-chart-pie" style="color: #10b981;"></i> Категории доходов</h2>
+                                    <div class="chart-container">
+                                        <canvas id="incomePieChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chart-slide">
+                                <div class="card chart-card">
+                                    <h2><i class="fas fa-chart-line" style="color: #3b82f6;"></i> График расходов</h2>
+                                    <div class="chart-container">
+                                        <canvas id="lineChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chart-slide">
+                                <div class="card chart-card">
+                                    <h2><i class="fas fa-chart-bar" style="color: #8b5cf6;"></i> Доходы vs Расходы</h2>
+                                    <div class="chart-container">
+                                        <canvas id="barChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="scroll-indicators" id="scrollIndicators">
+                            <span class="scroll-dot active" data-index="0"></span>
+                            <span class="scroll-dot" data-index="1"></span>
+                            <span class="scroll-dot" data-index="2"></span>
+                            <span class="scroll-dot" data-index="3"></span>
+                        </div>
+                        
+                        <div class="scroll-arrows">
+                            <button class="scroll-arrow" id="scrollLeft" disabled>
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button class="scroll-arrow" id="scrollRight">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="period-summary" id="periodSummary">
+                        <div class="summary-card income">
+                            <div class="summary-icon">
+                                <i class="fas fa-arrow-down"></i>
+                            </div>
+                            <div class="summary-title">Доходы</div>
+                            <div class="summary-amount" id="totalIncome">0 ₸</div>
+                            <div class="summary-period" id="periodLabel">За период</div>
+                        </div>
+                        <div class="summary-card expense">
+                            <div class="summary-icon">
+                                <i class="fas fa-arrow-up"></i>
+                            </div>
+                            <div class="summary-title">Расходы</div>
+                            <div class="summary-amount" id="totalExpense">0 ₸</div>
+                            <div class="summary-period" id="periodLabelExpense">За период</div>
+                        </div>
+                    </div>
+                    
+                    <div class="filters-container">
+                        <div class="card">
+                            <h3>Фильтры</h3>
+                            <div class="filter-group">
+                                <label>Период:</label>
+                                <select id="dateFilter">
+                                    <option value="all">Всё время</option>
+                                    <option value="today">Сегодня</option>
+                                    <option value="week">Неделя</option>
+                                    <option value="month">Месяц</option>
+                                    <option value="custom">Произвольный</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label>Тип операции:</label>
+                                <select id="typeFilter">
+                                    <option value="all">Все</option>
+                                    <option value="income">Доходы</option>
+                                    <option value="expense">Расходы</option>
+                                </select>
+                            </div>
+                            <div class="filter-group" id="customDateRange" style="display: none;">
+                                <label>Диапазон дат:</label>
+                                <div class="date-range">
+                                    <input type="date" id="startDate">
+                                    <span>—</span>
+                                    <input type="date" id="endDate">
+                                    <button class="btn btn-sm" id="applyDateRange">Применить</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="section-title">
+                        <h2>Список операций</h2>
+                    </div>
+                    
+                    <div class="operations-container" id="operationsContainer">
+                        <div class="operations-header">
+                            <div class="operations-info">
+                                <span id="totalOperationsCount">0 операций</span>
+                                <span class="operations-divider">|</span>
+                                <span>Сумма: <span id="totalOperationsAmount">0 ₸</span></span>
+                            </div>
+                            <div class="operations-search">
+                                <input type="text" id="searchOperations" placeholder="Поиск по операциям...">
+                                <i class="fas fa-search"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="operations-by-date" id="operationsByDate">
+                            <div class="empty-state">
+                                <i class="fas fa-receipt"></i>
+                                <p>Загрузите банковскую выписку, чтобы увидеть операции</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <section id="banks-page" class="page">
+                    <div class="page-header">
+                        <h1>Подключение банков</h1>
+                        <p>Подключите банки для анализа расходов</p>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
+                        <div class="connected-banks-info">
+                            <div class="info-card">
+                                <i class="fas fa-university"></i>
+                                <div>
+                                    <h3>Подключено банков: <span id="connectedBanksCount">0</span></h3>
+                                    <p>Операций загружено: <span id="totalTransactionsCount">0</span></p>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary" id="showHistoryBtn">
+                            <i class="fas fa-history"></i> История загрузок
+                        </button>
+                    </div>
+                    
+                    <div id="lastUploadInfo" style="margin-top: 0.5rem; margin-bottom: 1rem;"></div>
+                    
+                    <div class="kaspi-analyzer-section">
+                        <div class="card kaspi-card">
+                            <div class="kaspi-header" style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                                <i class="fas fa-mobile-alt kaspi-icon" style="font-size: 2.5rem; color: #e53e3e;"></i>
+                                <div>
+                                    <h2>Анализ выписки Kaspi Bank</h2>
+                                    <p class="kaspi-subtitle">Поддерживаются форматы: CSV, Excel, PDF, TXT</p>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap;">
+                                <div class="upload-area" id="kaspiUploadArea" style="flex: 1;">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <p>Перетащите файл или нажмите для выбора</p>
+                                    <p class="upload-formats">
+                                        <i class="fas fa-file-csv"></i> CSV · 
+                                        <i class="fas fa-file-excel"></i> Excel · 
+                                        <i class="fas fa-file-pdf"></i> PDF · 
+                                        <i class="fas fa-file"></i> TXT
+                                    </p>
+                                    <input type="file" id="kaspiFileInput" 
+                                           accept=".csv,.xls,.xlsx,.xlsm,.xlsb,.txt,.pdf" 
+                                           hidden>
+                                    <button class="btn btn-primary" id="selectKaspiFileBtn">
+                                        <i class="fas fa-file"></i>
+                                        <span>Выбрать файл</span>
+                                    </button>
+                                </div>
+                                <button class="btn btn-secondary" id="manualBankSelectBtn">
+                                    <i class="fas fa-question-circle"></i> Не определяется?
+                                </button>
+                            </div>
+                            
+                            <div class="kaspi-results" id="kaspiResults" style="display: none;">
+                                <div class="results-divider"></div>
+                                <div class="results-grid">
+                                    <div class="result-item expense-item">
+                                        <div class="result-label">
+                                            <i class="fas fa-arrow-up"></i>
+                                            <span>Расходы</span>
+                                        </div>
+                                        <div class="result-value" id="kaspiExpense">0 ₸</div>
+                                    </div>
+                                    <div class="result-item income-item">
+                                        <div class="result-label">
+                                            <i class="fas fa-arrow-down"></i>
+                                            <span>Доходы</span>
+                                        </div>
+                                        <div class="result-value" id="kaspiIncome">0 ₸</div>
+                                    </div>
+                                </div>
+                                <div class="kaspi-file-info" id="kaspiFileInfo"></div>
+                            </div>
+                            
+                            <div class="kaspi-error" id="kaspiError" style="display: none;">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span id="kaspiErrorMessage"></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="section-title">
+                        <h2>Доступные банки</h2>
+                    </div>
+                    
+                    <div class="bank-list" id="bankList"></div>
+                    
+                    <div class="section-title" style="margin-top: 30px;">
+                        <h2>Мои счета и карты</h2>
+                    </div>
+                    
+                    <div id="accountCards" class="accounts-container"></div>
+                </section>
+                
+                <section id="missions-page" class="page">
+                    <div class="page-header">
+                        <h1>Миссии и награды</h1>
+                        <p>Выполняйте миссии, зарабатывайте FinCoin</p>
+                    </div>
+                    
+                    <div class="missions-header">
+                        <div class="fincoin-display">
+                            <i class="fas fa-gem"></i>
+                            <div>
+                                <div class="fincoin-amount" id="missionsFincoinAmount">0</div>
+                                <div class="fincoin-label">FinCoin</div>
+                            </div>
+                        </div>
+                        
+                        <div class="level-info-card">
+                            <div class="level-badge">
+                                <i class="fas fa-star"></i>
+                                <span id="missionsLevelName">Новичок</span>
+                            </div>
+                            <div class="level-progress">
+                                <span class="level-xp" id="missionsLevelXP">0 XP</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="missionsLevelProgress" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary" id="openShopBtn">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>Магазин</span>
+                        </button>
+                    </div>
+                    
+                    <div class="missions-stats">
+                        <div class="stat-card">
+                            <span class="stat-label">Выполнено</span>
+                            <span class="stat-value" id="completedMissionsCount">0</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Всего XP</span>
+                            <span class="stat-value" id="totalXPEarned">0</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">FinCoin</span>
+                            <span class="stat-value" id="totalFinCoinEarned">0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="missions-filters">
+                        <button class="filter-btn active" data-filter="all">Все</button>
+                        <button class="filter-btn" data-filter="active">Активные</button>
+                        <button class="filter-btn" data-filter="completed">Выполненные</button>
+                        <button class="filter-btn" data-filter="cooldown">В кулдауне</button>
+                    </div>
+                    
+                    <div class="section-title">
+                        <h2>Доступные миссии</h2>
+                    </div>
+                    
+                    <div class="missions-container" id="missionsContainer">
+                        <div class="missions-loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <span>Загрузка миссий...</span>
+                        </div>
+                    </div>
+                </section>
+                
+                <section id="calendar-page" class="page">
+                    <div class="page-header">
+                        <h1>Календарь платежей и напоминаний</h1>
+                        <p>Планируйте регулярные расходы и не пропускайте важные события</p>
+                    </div>
+                    
+                    <div class="calendar-controls" style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+                        <button class="btn btn-primary" id="addPaymentBtn">
+                            <i class="fas fa-plus"></i> Добавить платёж
+                        </button>
+                        <button class="btn btn-primary" id="addReminderBtn">
+                            <i class="fas fa-bell"></i> Добавить напоминание
+                        </button>
+                    </div>
+                    
+                    <div id="paymentCalendar" class="payment-calendar"></div>
+                </section>
+                
+                <section id="ai-chat-page" class="page">
+                    <div class="chat-fullscreen">
+                        <div class="chat-header-modern">
+                            <div class="chat-header-left">
+                                <div class="chat-avatar">
+                                    <div class="avatar-circle ai-avatar-bg">
+                                        <i class="fas fa-robot"></i>
+                                    </div>
+                                    <div class="chat-info">
+                                        <h3>Финансовый помощник</h3>
+                                        <div class="chat-status">
+                                            <span class="status-dot"></span>
+                                            <span class="status-text">Онлайн</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chat-header-right">
+                                <button class="chat-action-btn" id="clearChatBtn">
+                                    <i class="fas fa-eraser"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="chat-messages-modern" id="chatMessagesModern">
+                            <div class="message-group ai-group">
+                                <div class="message-avatar">
+                                    <div class="avatar-small ai-avatar-bg">
+                                        <i class="fas fa-robot"></i>
+                                    </div>
+                                </div>
+                                <div class="message-bubble ai-bubble">
+                                    <div class="message-text">
+                                        <p>Здравствуйте! Я ваш финансовый помощник. Помогу с анализом расходов, целями и оптимизацией бюджета.</p>
+                                    </div>
+                                    <div class="message-time">12:00</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="chat-footer">
+                            <div class="chat-suggestions" id="chatSuggestions">
+                                <button class="suggestion-chip" data-question="how_to_upload">
+                                    <i class="fas fa-upload"></i>
+                                    <span>Как загрузить расходы?</span>
+                                </button>
+                                <button class="suggestion-chip" data-question="what_are_charts">
+                                    <i class="fas fa-chart-pie"></i>
+                                    <span>Что значат диаграммы?</span>
+                                </button>
+                                <button class="suggestion-chip" data-question="what_is_fincoin">
+                                    <i class="fas fa-gem"></i>
+                                    <span>Что такое FinCoin?</span>
+                                </button>
+                                <button class="suggestion-chip" data-question="missions_help">
+                                    <i class="fas fa-tasks"></i>
+                                    <span>Как работают миссии?</span>
+                                </button>
+                            </div>
+                            
+                            <div class="chat-input-wrapper">
+                                <div class="chat-input-container-modern">
+                                    <button class="attach-btn" id="attachFileBtn">
+                                        <i class="fas fa-paperclip"></i>
+                                    </button>
+                                    <input type="text" id="chatInputModern" placeholder="Введите ваш вопрос..." autocomplete="off">
+                                    <button class="send-btn" id="sendMessageBtnModern">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                </div>
+                                <div class="chat-enter-hint">
+                                    <span>Enter ↵ для отправки</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <section id="profile-page" class="page">
+                    <div class="page-header">
+                        <h1>Личный кабинет</h1>
+                        <p>Настройки и прогресс</p>
+                    </div>
+                    
+                    <div class="content-grid">
+                        <div class="card profile-card">
+                            <div class="profile-header">
+                                <div class="avatar" id="profileAvatar">
+                                    <i class="fas fa-user-circle"></i>
+                                </div>
+                                <div class="profile-info">
+                                    <h2 id="profileUserName">Пользователь</h2>
+                                    <p class="profile-level" id="profileLevelDisplay">Уровень: Новичок</p>
+                                    <p class="profile-experience" id="profileXPDisplay">Опыт: 0 XP</p>
+                                    <p class="profile-fincoin">FinCoin: <span id="profileFincoin">0</span></p>
+                                </div>
+                            </div>
+                            
+                            <div class="exchange-rates-section">
+                                <h3><i class="fas fa-chart-line"></i> Курсы валют</h3>
+                                <div id="exchangeRates" class="exchange-rates"></div>
+                            </div>
+                            
+                            <div class="stats-container">
+                                <div class="stat-item">
+                                    <div class="stat-label">Цели</div>
+                                    <div class="stat-value" id="goalsCount">0</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Миссии</div>
+                                    <div class="stat-value" id="missionsCompleted">0</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">FinCoin</div>
+                                    <div class="stat-value" id="profileFincoinValue">0</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Уровень</div>
+                                    <div class="stat-value" id="profileLevel">1</div>
+                                </div>
+                            </div>
+                            
+                            <div class="purchased-themes-section">
+                                <h3><i class="fas fa-palette"></i> Мои темы</h3>
+                                <div class="purchased-themes-grid" id="purchasedThemesGrid">
+                                    <div class="empty-state small">
+                                        <i class="fas fa-shopping-cart"></i>
+                                        <p>Купите тему в магазине</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="achievements-section">
+                                <h3>Достижения</h3>
+                                <div class="achievements-grid" id="achievementsContainer">
+                                    <div class="empty-state">
+                                        <i class="fas fa-trophy"></i>
+                                        <p>Выполняйте миссии, чтобы получить достижения</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card settings-card">
+                            <h2>Настройки</h2>                                      
+                            
+                            <div class="setting-group">
+                                <label>Язык:</label>
+                                <select id="profileLanguage">
+                                    <option value="kk">Қазақша</option>
+                                    <option value="ru" selected>Русский</option>
+                                    <option value="en">English</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Дублирующийся селектор темы удалён - управление только через магазин -->
+                            
+                            <div class="setting-group">
+                                <label>Валюта:</label>
+                                <select id="currencySelect">
+                                    <option value="₸" selected>Тенге (₸)</option>
+                                    <option value="₽">Рубль (₽)</option>
+                                    <option value="$">Доллар ($)</option>
+                                    <option value="€">Евро (€)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="grain-settings">
+                                <h4><i class="fas fa-sliders-h"></i> Эффект зернистости</h4>
+                                <div class="grain-slider">
+                                    <input type="range" id="grainIntensity" min="0" max="0.15" step="0.005" value="0.05">
+                                    <span class="grain-value" id="grainValue">0.05</span>
+                                </div>
+                            </div>
+                            
+                            <button class="btn btn-secondary" id="resetDataBtn">
+                                <i class="fas fa-redo"></i>
+                                <span>Сбросить данные</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="section-title">
+                        <h2>Мои предметы</h2>
+                    </div>
+                    
+                    <div class="items-container" id="myItemsContainer">
+                        <div class="empty-state">
+                            <i class="fas fa-shopping-bag"></i>
+                            <p>Нет купленных элементов</p>
+                            <button class="btn btn-primary" id="openShopBtnFromProfile" style="margin-top: 10px;">
+                                <i class="fas fa-store"></i> В магазин
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+        
+        <!-- МОДАЛЬНОЕ ОКНО МАГАЗИНА С КНОПКАМИ ПОД КАЖДЫМ ТОВАРОМ -->
+        <div id="shopModal" class="modal shop-modal-fullscreen">
+            <div class="shop-content">
+                <div class="shop-header">
+                    <div class="shop-header-left">
+                        <h2><i class="fas fa-gamepad"></i> FinShop <span class="shop-badge">✨ Игровой магазин</span></h2>
+                        <p class="shop-tagline">Прокачай свой аккаунт! 🔥</p>
+                    </div>
+                    <div class="shop-balance-large">
+                        <i class="fas fa-gem"></i>
+                        <span id="shopBalance">0</span>
+                        <span class="balance-label">FinCoin</span>
+                    </div>
+                    <button class="shop-close">&times;</button>
+                </div>
+                
+                <div class="shop-categories-wrapper">
+                    <div class="shop-categories">
+                        <button class="shop-cat-btn active" data-cat="all">
+                            <i class="fas fa-grid-2"></i> Все товары
+                        </button>
+                        <button class="shop-cat-btn" data-cat="themes">
+                            <i class="fas fa-palette"></i> ✨ Темы
+                        </button>
+                        <button class="shop-cat-btn" data-cat="icons">
+                            <i class="fas fa-icons"></i> 🎨 Иконки
+                        </button>
+                        <button class="shop-cat-btn" data-cat="boosters">
+                            <i class="fas fa-bolt"></i> ⚡ Бустеры
+                        </button>
+                        <button class="shop-cat-btn" data-cat="special">
+                            <i class="fas fa-crown"></i> 👑 Спецпредложения
+                        </button>
+                        <button class="shop-cat-btn" data-cat="utilities">
+                            <i class="fas fa-tools"></i> 🛠️ Полезности
+                        </button>
+                        <button class="shop-cat-btn" data-cat="fun">
+                            <i class="fas fa-grin-tongue-squint"></i> 🎉 Для веселья
+                        </button>
+                    </div>
+                    <div class="shop-search">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="shopSearchInput" placeholder="Поиск товаров...">
+                    </div>
+                </div>
+                
+                <div class="shop-items-grid" id="shopItemsGrid">
+                    <!-- Товар 1: Воин - Иконка -->
+                    <div class="shop-item-card" data-item-id="icon_warrior" data-item-name="Воин" data-item-price="80" data-item-category="icons">
+                        <div class="shop-item-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="shop-item-name">⚔️ Воин</div>
+                        <div class="shop-item-description">Иконка профиля в стиле древнего воина. Готов к битве!</div>
+                        <div class="shop-item-price">
+                            <div class="price-amount">
+                                <span><i class="fas fa-gem"></i> 80</span>
+                            </div>
+                            <span class="shop-item-rarity rarity-common">📦 Обычный</span>
+                        </div>
+                        <button class="buy-btn" onclick="buyShopItem('icon_warrior', 'Воин', 80)">
+                            <i class="fas fa-shopping-cart"></i> Купить за 80 FinCoin
+                        </button>
+                    </div>
+                    
+                    <!-- Товар 2: Маг - Иконка -->
+                    <div class="shop-item-card" data-item-id="icon_mage" data-item-name="Маг" data-item-price="120" data-item-category="icons">
+                        <div class="shop-item-icon">
+                            <i class="fas fa-magic"></i>
+                        </div>
+                        <div class="shop-item-name">🧙 Маг</div>
+                        <div class="shop-item-description">Иконка мага с волшебным посохом. Сила знаний с тобой!</div>
+                        <div class="shop-item-price">
+                            <div class="price-amount">
+                                <span><i class="fas fa-gem"></i> 120</span>
+                            </div>
+                            <span class="shop-item-rarity rarity-rare">⭐ Редкий</span>
+                        </div>
+                        <button class="buy-btn" onclick="buyShopItem('icon_mage', 'Маг', 120)">
+                            <i class="fas fa-shopping-cart"></i> Купить за 120 FinCoin
+                        </button>
+                    </div>
+                    
+                    <!-- Товар 3: Разбойник - Иконка -->
+                    <div class="shop-item-card" data-item-id="icon_rogue" data-item-name="Разбойник" data-item-price="100" data-item-category="icons">
+                        <div class="shop-item-icon">
+                            <i class="fas fa-khanda"></i>
+                        </div>
+                        <div class="shop-item-name">🗡️ Разбойник</div>
+                        <div class="shop-item-description">Скрытный и быстрый. Идеально для любителей риска.</div>
+                        <div class="shop-item-price">
+                            <div class="price-amount">
+                                <span><i class="fas fa-gem"></i> 100</span>
+                            </div>
+                            <span class="shop-item-rarity rarity-rare">⭐ Редкий</span>
+                        </div>
+                        <button class="buy-btn" onclick="buyShopItem('icon_rogue', 'Разбойник', 100)">
+                            <i class="fas fa-shopping-cart"></i> Купить за 100 FinCoin
+                        </button>
+                    </div>
+                    
+                    <!-- Товар 4: Король - Иконка -->
+                    <div class="shop-item-card" data-item-id="icon_king" data-item-name="Король" data-item-price="200" data-item-category="icons">
+                        <div class="shop-item-icon">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <div class="shop-item-name">👑 Король</div>
+                        <div class="shop-item-description">Повелитель финансов! Покажи всем, кто здесь главный.</div>
+                        <div class="shop-item-price">
+                            <div class="price-amount">
+                                <span><i class="fas fa-gem"></i> 200</span>
+                            </div>
+                            <span class="shop-item-rarity rarity-epic">✨ Эпический</span>
+                        </div>
+                        <button class="buy-btn" onclick="buyShopItem('icon_king', 'Король', 200)">
+                            <i class="fas fa-shopping-cart"></i> Купить за 200 FinCoin
+                        </button>
+                    </div>
+                    
+                    <!-- Товар 5: Дракон - Иконка -->
+                    <div class="shop-item-card" data-item-id="icon_dragon" data-item-name="Дракон" data-item-price="250" data-item-category="icons">
+                        <div class="shop-item-icon">
+                            <i class="fas fa-dragon"></i>
+                        </div>
+                        <div class="shop-item-name">🐉 Дракон</div>
+                        <div class="shop-item-description">Мифический дракон, охраняющий твои сбережения.</div>
+                        <div class="shop-item-price">
+                            <div class="price-amount">
+                                <span><i class="fas fa-gem"></i> 250</span>
+                            </div>
+                            <span class="shop-item-rarity rarity-epic">✨ Эпический</span>
+                        </div>
+                        <button class="buy-btn" onclick="buyShopItem('icon_dragon', 'Дракон', 250)">
+                            <i class="fas fa-shopping-cart"></i> Купить за 250 FinCoin
+                        </button>
+                    </div>
+                    
+                    <!-- Товар 6: Феникс - Иконка -->
+                    <div class="shop-item-card" data-item-id="icon_phoenix" data-item-name="Феникс" data-item-price="300" data-item-category="icons">
+                        <div class="shop-item-icon">
+                            <i class="fas fa-fire"></i>
+                        </div>
+                        <div class="shop-item-name">🔥 Феникс</div>
+                        <div class="shop-item-description">Восстающий из пепла. После каждой неудачи ты становишься сильнее!</div>
+                        <div class="shop-item-price">
+                            <div class="price-amount">
+                                <span><i class="fas fa-gem"></i> 300</span>
+                            </div>
+                            <span class="shop-item-rarity rarity-legendary">⚜️ Легендарный</span>
+                        </div>
+                        <button class="buy-btn" onclick="buyShopItem('icon_phoenix', 'Феникс', 300)">
+                            <i class="fas fa-shopping-cart"></i> Купить за 300 FinCoin
+                        </button>
+                    </div>
+                    
+                    <!-- Товар 7: Стартовый набор - Тема -->
+                    <div class="shop-item-card" data-item-id="theme_starter" data-item-name="Стартовый набор" data-item-price="100" data-item-category="themes">
+                        <div class="shop-item-theme" style="height: 80px; border-radius: 12px; margin-bottom: 1rem; background: linear-gradient(135deg, #1e293b, #0f172a);"></div>
+                        <div class="shop-item-name">🌟 Стартовый набор</div>
+                        <div class="shop-item-description">Классическая тема для начинающих. Мягкие цвета и приятный дизайн.</div>
+                        <div class="shop-item-price">
+                            <div class="price-amount">
+                                <span><i class="fas fa-gem"></i> 100</span>
+                            </div>
+                            <span class="shop-item-rarity rarity-common">📦 Обычный</span>
+                        </div>
+                        <button class="buy-btn" onclick="buyShopItem('theme_starter', 'Стартовый набор', 100)">
+                            <i class="fas fa-shopping-cart"></i> Купить за 100 FinCoin
+                        </button>
+                    </div>
+                    
+                    <!-- Товар 8: Эпическая битва - Тема -->
+                    <div class="shop-item-card" data-item-id="theme_epic_battle" data-item-name="Эпическая битва" data-item-price="350" data-item-category="themes">
+                        <div class="shop-item-theme" style="height: 80px; border-radius: 12px; margin-bottom: 1rem; background: linear-gradient(135deg, #dc2626, #f97316, #f59e0b);"></div>
+                        <div class="shop-item-name">⚔️ Эпическая битва</div>
+                        <div class="shop-item-description">Тема в стиле эпических сражений. Огненные акценты и динамичные эффекты.</div>
+                        <div class="shop-item-price">
+                            <div class="price-amount">
+                                <span><i class="fas fa-gem"></i> 350</span>
+                            </div>
+                            <span class="shop-item-rarity rarity-epic">✨ Эпический</span>
+                        </div>
+                        <button class="buy-btn" onclick="buyShopItem('theme_epic_battle', 'Эпическая битва', 350)">
+                            <i class="fas fa-shopping-cart"></i> Купить за 350 FinCoin
+                        </button>
+                    </div>
+                    
+                    <!-- Товар 9: Легендарная арена - Тема -->
+                    <div class="shop-item-card" data-item-id="theme_legendary_arena" data-item-name="Легендарная арена" data-item-price="800" data-item-category="themes">
+                        <div class="shop-item-theme" style="height: 80px; border-radius: 12px; margin-bottom: 1rem; background: linear-gradient(135deg, #fbbf24, #f59e0b, #d97706);"></div>
+                        <div class="shop-item-name">🏆 Легендарная арена</div>
+                        <div class="shop-item-description">Премиум тема для настоящих чемпионов. Золотые акценты и королевское свечение.</div>
+                        <div class="shop-item-price">
+                            <div class="price-amount">
+                                <span><i class="fas fa-gem"></i> 800</span>
+                            </div>
+                            <span class="shop-item-rarity rarity-legendary">⚜️ Легендарный</span>
+                        </div>
+                        <button class="buy-btn" onclick="buyShopItem('theme_legendary_arena', 'Легендарная арена', 800)">
+                            <i class="fas fa-shopping-cart"></i> Купить за 800 FinCoin
+                        </button>
+                    </div>
+                    
+                    <!-- Товар 10: Космический рейнджер - Тема -->
+                    <div class="shop-item-card" data-item-id="theme_cosmic" data-item-name="Космический рейнджер" data-item-price="600" data-item-category="themes">
+                        <div class="shop-item-theme" style="height: 80px; border-radius: 12px; margin-bottom: 1rem; background: linear-gradient(135deg, #2c3e50, #3498db, #8e44ad);"></div>
+                        <div class="shop-item-name">🌌 Космический рейнджер</div>
+                        <div class="shop-item-description">Погрузитесь в глубины космоса. Мерцающие звёзды и туманности вокруг.</div>
+                        <div class="shop-item-price">
+                            <div class="price-amount">
+                                <span><i class="fas fa-gem"></i> 600</span>
+                            </div>
+                            <span class="shop-item-rarity rarity-epic">✨ Эпический</span>
+                        </div>
+                        <button class="buy-btn" onclick="buyShopItem('theme_cosmic', 'Космический рейнджер', 600)">
+                            <i class="fas fa-shopping-cart"></i> Купить за 600 FinCoin
+                        </button>
+                    </div>
+                    
+                    <!-- Товар 11: Тень ниндзя - Тема -->
+                    <div class="shop-item-card" data-item-id="theme_ninja" data-item-name="Тень ниндзя" data-item-price="450" data-item-category="themes">
+                        <div class="shop-item-theme" style="height: 80px; border-radius: 12px; margin-bottom: 1rem; background: linear-gradient(135deg, #1a1a2e, #16213e, #e94560);"></div>
+                        <div class="shop-item-name">🥷 Тень ниндзя</div>
+                        <div class="shop-item-description">Скрытность и скорость. Тёмная тема с красными акцентами.</div>
+                        <div class="shop-item-price">
+                            <div class="price-amount">
+                                <span><i class="fas fa-gem"></i> 450</span>
+                            </div>
+                            <span class="shop-item-rarity rarity-rare">⭐ Редкий</span>
+                        </div>
+                        <button class="buy-btn" onclick="buyShopItem('theme_ninja', 'Тень ниндзя', 450)">
+                            <i class="fas fa-shopping-cart"></i> Купить за 450 FinCoin
+                        </button>
+                    </div>
+                    
+                    <!-- Товар 12: Академия магии - Тема -->
+                    <div class="shop-item-card" data-item-id="theme_magical" data-item-name="Академия магии" data-item-price="550" data-item-category="themes">
+                        <div class="shop-item-theme" style="height: 80px; border-radius: 12px; margin-bottom: 1rem; background: linear-gradient(135deg, #8b5cf6, #a855f7, #d946ef);"></div>
+                        <div class="shop-item-name">🔮 Академия магии</div>
+                        <div class="shop-item-description">Волшебная тема с парящими заклинаниями и магическими огнями.</div>
+                        <div class="shop-item-price">
+                            <div class="price-amount">
+                                <span><i class="fas fa-gem"></i> 550</span>
+                            </div>
+                            <span class="shop-item-rarity rarity-epic">✨ Эпический</span>
+                        </div>
+                        <button class="buy-btn" onclick="buyShopItem('theme_magical', 'Академия магии', 550)">
+                            <i class="fas fa-shopping-cart"></i> Купить за 550 FinCoin
+                        </button>
+                    </div>
+                    
+                    <!-- Товар 13: Удвоитель XP - Бустер -->
+                    <div class="shop-item-card" data-item-id="booster_xp2" data-item-name="Удвоитель XP" data-item-price="200" data-item-category="boosters">
+                        <div class="shop-item-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div class="shop-item-name">⚡ Удвоитель XP</div>
+                        <div class="shop-item-description">В 2 раза больше опыта за выполнение миссий. Действует 24 часа.</div>
+                        <div class="shop-item-price">
+                            <div class="price-amount">
+                                <span><i class="fas fa-gem"></i> 200</span>
+                            </div>
+                            <span class="shop-item-rarity rarity-rare">⭐ Редкий</span>
+                        </div>
+                        <button class="buy-btn" onclick="buyShopItem('booster_xp2', 'Удвоитель XP', 200)">
+                            <i class="fas fa-shopping-cart"></i> Купить за 200 FinCoin
+                        </button>
+                    </div>
+                    
+                    <!-- Товар 14: Удвоитель FinCoin - Бустер -->
+                    <div class="shop-item-card" data-item-id="booster_coin2" data-item-name="Удвоитель FinCoin" data-item-price="250" data-item-category="boosters">
+                        <div class="shop-item-icon">
+                            <i class="fas fa-coins"></i>
+                        </div>
+                        <div class="shop-item-name">💰 Удвоитель FinCoin</div>
+                        <div class="shop-item-description">В 2 раза больше монет за миссии. Стань настоящим богачом!</div>
+                        <div class="shop-item-price">
+                            <div class="price-amount">
+                                <span><i class="fas fa-gem"></i> 250</span>
+                            </div>
+                            <span class="shop-item-rarity rarity-epic">✨ Эпический</span>
+                        </div>
+                        <button class="buy-btn" onclick="buyShopItem('booster_coin2', 'Удвоитель FinCoin', 250)">
+                            <i class="fas fa-shopping-cart"></i> Купить за 250 FinCoin
+                        </button>
+                    </div>
+                    
+                    <!-- Товар 15: Стартовый набор - Спецпредложение -->
+                    <div class="shop-item-card special-offer" data-item-id="special_starter_pack" data-item-name="Стартовый набор" data-item-price="250" data-item-category="special">
+                        <div class="shop-item-icon">
+                            <i class="fas fa-box-open"></i>
+                        </div>
+                        <div class="shop-item-name">🎒 Стартовый набор</div>
+                        <div class="shop-item-description">Иконка "Воин" + Удвоитель XP (24ч) + 50 FinCoin бонусом!</div>
+                        <div class="shop-item-price">
+                            <div class="price-amount">
+                                <span class="price-old">400 💎</span>
+                                <span><i class="fas fa-gem"></i> 250</span>
+                                <span class="price-discount">-38%</span>
+                            </div>
+                            <span class="shop-item-rarity rarity-rare">⭐ Редкий</span>
+                        </div>
+                        <button class="buy-btn" onclick="buyShopItem('special_starter_pack', 'Стартовый набор', 250)">
+                            <i class="fas fa-shopping-cart"></i> Купить за 250 FinCoin
+                        </button>
+                    </div>
+                    
+                    <!-- Товар 16: Легендарный набор - Спецпредложение -->
+                    <div class="shop-item-card special-offer" data-item-id="special_legendary_pack" data-item-name="Легендарный набор" data-item-price="1200" data-item-category="special">
+                        <div class="shop-item-icon">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <div class="shop-item-name">👑 Легендарный набор</div>
+                        <div class="shop-item-description">Тема "Легендарная арена" + иконка "Феникс" + Тройной XP (12ч) + 200 FinCoin!</div>
+                        <div class="shop-item-price">
+                            <div class="price-amount">
+                                <span class="price-old">1800 💎</span>
+                                <span><i class="fas fa-gem"></i> 1200</span>
+                                <span class="price-discount">-33%</span>
+                            </div>
+                            <span class="shop-item-rarity rarity-legendary">⚜️ Легендарный</span>
+                        </div>
+                        <button class="buy-btn" onclick="buyShopItem('special_legendary_pack', 'Легендарный набор', 1200)">
+                            <i class="fas fa-shopping-cart"></i> Купить за 1200 FinCoin
+                        </button>
+                    </div>
+                    
+                    <!-- Товар 17: Дополнительная миссия - Полезность -->
+                    <div class="shop-item-card" data-item-id="utility_extra_mission" data-item-name="Дополнительная миссия" data-item-price="100" data-item-category="utilities">
+                        <div class="shop-item-icon">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="shop-item-name">📋 Дополнительная миссия</div>
+                        <div class="shop-item-description">Получите дополнительную миссию на сегодня!</div>
+                        <div class="shop-item-price">
+                            <div class="price-amount">
+                                <span><i class="fas fa-gem"></i> 100</span>
+                            </div>
+                            <span class="shop-item-rarity rarity-rare">⭐ Редкий</span>
+                        </div>
+                        <button class="buy-btn" onclick="buyShopItem('utility_extra_mission', 'Дополнительная миссия', 100)">
+                            <i class="fas fa-shopping-cart"></i> Купить за 100 FinCoin
+                        </button>
+                    </div>
+                    
+                    <!-- Товар 18: Пропуск миссии - Полезность -->
+                    <div class="shop-item-card" data-item-id="utility_mission_skip" data-item-name="Пропуск миссии" data-item-price="120" data-item-category="utilities">
+                        <div class="shop-item-icon">
+                            <i class="fas fa-forward"></i>
+                        </div>
+                        <div class="shop-item-name">⏭️ Пропуск миссии</div>
+                        <div class="shop-item-description">Пропустите любую сложную миссию и получите награду (без кулдауна).</div>
+                        <div class="shop-item-price">
+                            <div class="price-amount">
+                                <span><i class="fas fa-gem"></i> 120</span>
+                            </div>
+                            <span class="shop-item-rarity rarity-rare">⭐ Редкий</span>
+                        </div>
+                        <button class="buy-btn" onclick="buyShopItem('utility_mission_skip', 'Пропуск миссии', 120)">
+                            <i class="fas fa-shopping-cart"></i> Купить за 120 FinCoin
+                        </button>
+                    </div>
+                    
+                    <!-- Товар 19: Конфетная бомба - Развлечение -->
+                    <div class="shop-item-card" data-item-id="fun_confetti" data-item-name="Конфетная бомба" data-item-price="50" data-item-category="fun">
+                        <div class="shop-item-icon">
+                            <i class="fas fa-confetti"></i>
+                        </div>
+                        <div class="shop-item-name">🎊 Конфетная бомба</div>
+                        <div class="shop-item-description">Устройте вечеринку! Конфетти разлетается по экрану.</div>
+                        <div class="shop-item-price">
+                            <div class="price-amount">
+                                <span><i class="fas fa-gem"></i> 50</span>
+                            </div>
+                            <span class="shop-item-rarity rarity-common">📦 Обычный</span>
+                        </div>
+                        <button class="buy-btn" onclick="buyShopItem('fun_confetti', 'Конфетная бомба', 50)">
+                            <i class="fas fa-shopping-cart"></i> Купить за 50 FinCoin
+                        </button>
+                    </div>
+                    
+                    <!-- Товар 20: Питомец-дракон - Развлечение -->
+                    <div class="shop-item-card" data-item-id="fun_pet_dragon" data-item-name="Питомец-дракон" data-item-price="200" data-item-category="fun">
+                        <div class="shop-item-icon">
+                            <i class="fas fa-dragon"></i>
+                        </div>
+                        <div class="shop-item-name">🐉 Питомец-дракон</div>
+                        <div class="shop-item-description">Маленький дракон следует за тобой по приложению. Милота!</div>
+                        <div class="shop-item-price">
+                            <div class="price-amount">
+                                <span><i class="fas fa-gem"></i> 200</span>
+                            </div>
+                            <span class="shop-item-rarity rarity-epic">✨ Эпический</span>
+                        </div>
+                        <button class="buy-btn" onclick="buyShopItem('fun_pet_dragon', 'Питомец-дракон', 200)">
+                            <i class="fas fa-shopping-cart"></i> Купить за 200 FinCoin
+                        </button>
+                    </div>
+                    
+                    <!-- Товар 21: Танцевальный эмоут - Развлечение -->
+                    <div class="shop-item-card" data-item-id="fun_dance_emote" data-item-name="Танцевальный эмоут" data-item-price="120" data-item-category="fun">
+                        <div class="shop-item-icon">
+                            <i class="fas fa-music"></i>
+                        </div>
+                        <div class="shop-item-name">💃 Танцевальный эмоут</div>
+                        <div class="shop-item-description">Уникальная танцевальная анимация в чате и на главной странице.</div>
+                        <div class="shop-item-price">
+                            <div class="price-amount">
+                                <span><i class="fas fa-gem"></i> 120</span>
+                            </div>
+                            <span class="shop-item-rarity rarity-rare">⭐ Редкий</span>
+                        </div>
+                        <button class="buy-btn" onclick="buyShopItem('fun_dance_emote', 'Танцевальный эмоут', 120)">
+                            <i class="fas fa-shopping-cart"></i> Купить за 120 FinCoin
+                        </button>
+                    </div>
+                    
+                    <!-- Товар 22: Праздничная шляпа - Развлечение -->
+                    <div class="shop-item-card" data-item-id="fun_party_hat" data-item-name="Праздничная шляпа" data-item-price="80" data-item-category="fun">
+                        <div class="shop-item-icon">
+                            <i class="fas fa-hat-cowboy"></i>
+                        </div>
+                        <div class="shop-item-name">🎩 Праздничная шляпа</div>
+                        <div class="shop-item-description">Наденьте праздничную шляпу на свой аватар. Веселье гарантировано!</div>
+                        <div class="shop-item-price">
+                            <div class="price-amount">
+                                <span><i class="fas fa-gem"></i> 80</span>
+                            </div>
+                            <span class="shop-item-rarity rarity-rare">⭐ Редкий</span>
+                        </div>
+                        <button class="buy-btn" onclick="buyShopItem('fun_party_hat', 'Праздничная шляпа', 80)">
+                            <i class="fas fa-shopping-cart"></i> Купить за 80 FinCoin
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="shop-footer">
+                    <div class="shop-total-items">
+                        <span id="shopTotalItems">22</span> товаров
+                    </div>
+                    <div class="shop-sort">
+                        <select id="shopSortSelect">
+                            <option value="default">По умолчанию</option>
+                            <option value="price-asc">Сначала дешевые</option>
+                            <option value="price-desc">Сначала дорогие</option>
+                            <option value="rarity">По редкости</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="bankSelectionModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Выберите банк вручную</h2>
+                    <button class="close-modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p style="margin-bottom: 1rem; color: var(--text-secondary);">
+                        Система не смогла автоматически определить банк. Пожалуйста, выберите вручную:
+                    </p>
+                    <div class="bank-selection-list"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="uploadHistoryModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2><i class="fas fa-history"></i> История загрузок</h2>
+                    <button class="close-modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="history-list"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="missionCompleteModal" class="modal mission-complete-modal">
+            <div class="modal-content">
+                <div class="modal-body mission-complete-body">
+                    <div class="confetti-animation">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <i class="fas fa-check-circle mission-complete-icon"></i>
+                    <h2>Миссия выполнена!</h2>
+                    <p id="completedMissionName"></p>
+                    <div class="mission-reward-display">
+                        <div class="reward-item">
+                            <i class="fas fa-star"></i>
+                            <span id="completedMissionXP">+50 XP</span>
+                        </div>
+                        <div class="reward-item">
+                            <i class="fas fa-gem"></i>
+                            <span id="completedMissionFinCoin">+10 FinCoin</span>
+                        </div>
+                    </div>
+                    <div class="new-mission-coming">
+                        <i class="fas fa-sparkles"></i>
+                        <span>Новая миссия появилась!</span>
+                    </div>
+                    <button class="btn btn-primary close-modal">Отлично!</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="levelUpModal" class="modal level-up-modal">
+            <div class="modal-content">
+                <div class="modal-body level-up-body">
+                    <i class="fas fa-crown level-up-icon"></i>
+                    <h2>Уровень повышен!</h2>
+                    <p>Поздравляем! Вы достигли уровня</p>
+                    <h3 id="newLevelName">Контролёр бюджета</h3>
+                    <div class="level-up-bonus">
+                        <i class="fas fa-gem"></i>
+                        <span id="levelUpBonus">+50 FinCoin</span>
+                    </div>
+                    <button class="btn btn-primary close-modal">Продолжить</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="purchaseSuccessModal" class="modal purchase-modal">
+            <div class="modal-content">
+                <div class="modal-body purchase-body">
+                    <i class="fas fa-check-circle purchase-icon"></i>
+                    <h2>Покупка совершена!</h2>
+                    <p id="purchaseItemName"></p>
+                    <div class="purchase-details">
+                        <span id="purchaseCost">-100 FinCoin</span>
+                    </div>
+                    <button class="btn btn-primary close-modal">Отлично!</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="onboardingModal" class="modal onboarding-modal">
+            <div class="onboarding-content">
+                <button class="onboarding-close">&times;</button>
+                
+                <div class="onboarding-header">
+                    <h2>Подробная инструкция по использованию платформы</h2>
+                </div>
+                
+                <div class="onboarding-slides-container">
+                    <div class="onboarding-slide active" data-slide="1">
+                        <div class="onboarding-image">
+                            <img src="https://via.placeholder.com/400x250/1e2436/3b82f6?text=Главная+страница" alt="Главная страница">
+                        </div>
+                        <h3 class="onboarding-slide-title">1. Главная страница</h3>
+                        <div class="onboarding-slide-description">
+                            <p>Главная страница позволяет пользователям создавать финансовые цели и переходить к выполнению миссий для развития финансовой грамотности.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="onboarding-slide" data-slide="2">
+                        <div class="onboarding-image">
+                            <img src="https://via.placeholder.com/400x250/1e2436/3b82f6?text=Аналитика" alt="Аналитика">
+                        </div>
+                        <h3 class="onboarding-slide-title">2. Аналитика</h3>
+                        <div class="onboarding-slide-description">
+                            <p>Раздел Аналитика помогает контролировать доходы и расходы и анализировать их с помощью графиков и диаграмм.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="onboarding-slide" data-slide="3">
+                        <div class="onboarding-image">
+                            <img src="https://via.placeholder.com/400x250/1e2436/3b82f6?text=Банки" alt="Банки">
+                        </div>
+                        <h3 class="onboarding-slide-title">3. Банки</h3>
+                        <div class="onboarding-slide-description">
+                            <p>Раздел Банки позволяет подключать банковские счета, загружать выписки и автоматически классифицировать операции.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="onboarding-slide" data-slide="4">
+                        <div class="onboarding-image">
+                            <img src="https://via.placeholder.com/400x250/1e2436/3b82f6?text=Миссии" alt="Миссии">
+                        </div>
+                        <h3 class="onboarding-slide-title">4. Миссии</h3>
+                        <div class="onboarding-slide-description">
+                            <p>Раздел Миссии мотивирует пользователей развивать финансовую грамотность через выполнение заданий и получение наград.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="onboarding-slide" data-slide="5">
+                        <div class="onboarding-image">
+                            <img src="https://via.placeholder.com/400x250/1e2436/3b82f6?text=AI-помощник" alt="AI-помощник">
+                        </div>
+                        <h3 class="onboarding-slide-title">5. AI-помощник</h3>
+                        <div class="onboarding-slide-description">
+                            <p>Раздел AI-помощник представляет собой чат с искусственным интеллектом, который даёт советы по финансовым вопросам и помогает анализировать расходы и доходы.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="onboarding-dots">
+                    <span class="dot active" data-slide="1"></span>
+                    <span class="dot" data-slide="2"></span>
+                    <span class="dot" data-slide="3"></span>
+                    <span class="dot" data-slide="4"></span>
+                    <span class="dot" data-slide="5"></span>
+                </div>
+                
+                <div class="onboarding-buttons">
+                    <button class="btn btn-secondary" id="onboardingPrevBtn" disabled>
+                        <i class="fas fa-arrow-left"></i> Назад
+                    </button>
+                    <button class="btn btn-secondary" id="onboardingSkipBtn">
+                        Пропустить
+                    </button>
+                    <button class="btn btn-primary" id="onboardingNextBtn">
+                        Далее <i class="fas fa-arrow-right"></i>
+                    </button>
+                    <button class="btn btn-primary" id="onboardingStartBtn" style="display: none;">
+                        Начать пользоваться <i class="fas fa-check"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="notification" class="notification">
+            <div class="notification-content">
+                <i class="fas fa-check-circle"></i>
+                <span id="notificationText"></span>
+            </div>
+        </div>
+        
+        <div id="petContainer"></div>
+    </div>
+    
+    <!-- Функция покупки товара - УЛУЧШЕННАЯ ВЕРСИЯ -->
+    <script>
+        window.buyShopItem = function(itemId, itemName, itemPrice) {
+            let fincoinBalance = parseInt(localStorage.getItem('finapp_balance') || '0');
+            
+            // Проверка баланса
+            if (fincoinBalance < itemPrice) {
+                showNotification('❌ Недостаточно FinCoin! Нужно ' + itemPrice + ' 💎', 'error');
+                return false;
+            }
+            
+            // Списание монет
+            fincoinBalance = fincoinBalance - itemPrice;
+            localStorage.setItem('finapp_balance', fincoinBalance);
+            
+            // Обновление всех элементов с балансом
+            var balanceElements = document.querySelectorAll('#fincoinCount, .fincoin-amount, #profileFincoin, .shop-amount, #shopBalance, #missionsFincoinAmount, #fincoinBalanceDisplay');
+            for (var i = 0; i < balanceElements.length; i++) {
+                if (balanceElements[i]) balanceElements[i].textContent = fincoinBalance;
+            }
+            
+            // Добавление в купленные предметы
+            var purchasedItems = JSON.parse(localStorage.getItem('finapp_purchased_items') || '[]');
+            if (purchasedItems.indexOf(itemId) === -1) {
+                purchasedItems.push(itemId);
+                localStorage.setItem('finapp_purchased_items', JSON.stringify(purchasedItems));
+            }
+            
+            // Красивое уведомление
+            showNotification('✅ Вы купили: ' + itemName + ' за ' + itemPrice + ' FinCoin!', 'success');
+            
+            // Обновление кнопки в магазине
+            var buttons = document.querySelectorAll('.buy-btn');
+            for (var j = 0; j < buttons.length; j++) {
+                var btn = buttons[j];
+                if (btn.getAttribute('onclick') && btn.getAttribute('onclick').indexOf(itemId) !== -1) {
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fas fa-check"></i> Куплено';
+                    btn.style.background = '#4a5568';
+                    btn.style.cursor = 'default';
+                }
+            }
+            
+            // Обновляем отображение в кабинете
+            if (typeof window.renderMyItems === 'function') window.renderMyItems();
+            if (typeof window.renderPurchasedThemes === 'function') window.renderPurchasedThemes();
+            
+            return true;
+        };
+        
+        // Функция для показа уведомлений
+        window.showNotification = function(message, type) {
+            const notification = document.getElementById('notification');
+            if (!notification) {
+                console.log('Уведомление:', message);
+                return;
+            }
+            const text = document.getElementById('notificationText');
+            const icon = notification.querySelector('i');
+            
+            if (text) text.textContent = message;
+            
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                warning: 'fa-exclamation-triangle',
+                info: 'fa-info-circle'
+            };
+            
+            if (icon) icon.className = 'fas ' + (icons[type] || icons.success);
+            notification.classList.add('show');
+            setTimeout(function() { notification.classList.remove('show'); }, 3000);
+        };
+        
+        // Функция активации темы
+        window.activateTheme = function(themeClass, themeId, themeName) {
+            var purchasedItems = JSON.parse(localStorage.getItem('finapp_purchased_items') || '[]');
+            
+            if (purchasedItems.indexOf(themeId) === -1) {
+                showNotification('❌ Сначала купите тему "' + themeName + '"!', 'error');
+                return false;
+            }
+            
+            // Применяем тему
+            var themeClasses = ['theme-starter', 'theme-epic-battle', 'theme-legendary-arena', 'theme-cosmic', 'theme-ninja', 'theme-magical'];
+            for (var i = 0; i < themeClasses.length; i++) {
+                document.documentElement.classList.remove(themeClasses[i]);
+            }
+            
+            if (themeClass) {
+                document.documentElement.classList.add(themeClass);
+                localStorage.setItem('finapp_active_theme', themeClass);
+                showNotification('✨ Тема "' + themeName + '" активирована!', 'success');
+                
+                // Обновляем UI
+                if (typeof window.renderPurchasedThemes === 'function') window.renderPurchasedThemes();
+                if (typeof window.renderMyItems === 'function') window.renderMyItems();
+            }
+            
+            return true;
+        };
+        
+        // Функция для отображения купленных товаров в кабинете
+        window.renderMyItems = function() {
+            var container = document.getElementById('myItemsContainer');
+            if (!container) return;
+            
+            var purchasedItems = JSON.parse(localStorage.getItem('finapp_purchased_items') || '[]');
+            var currentActiveTheme = localStorage.getItem('finapp_active_theme');
+            
+            if (purchasedItems.length === 0) {
+                container.innerHTML = '<div class="empty-state" style="text-align: center; padding: 40px;">' +
+                    '<i class="fas fa-shopping-bag" style="font-size: 48px; color: #888; margin-bottom: 10px;"></i>' +
+                    '<p style="color: #888;">У вас пока нет купленных предметов</p>' +
+                    '<button class="btn btn-primary" onclick="document.getElementById(\'openShopBtn\').click()" style="margin-top: 10px;">' +
+                    '<i class="fas fa-store"></i> В магазин</button>' +
+                    '</div>';
+                return;
+            }
+            
+            // Сопоставление ID товаров с их данными
+            var itemData = {
+                'theme_starter': { name: '🌟 Стартовый набор', type: 'theme', themeClass: 'theme-starter', icon: 'fas fa-star' },
+                'theme_epic_battle': { name: '⚔️ Эпическая битва', type: 'theme', themeClass: 'theme-epic-battle', icon: 'fas fa-dragon' },
+                'theme_legendary_arena': { name: '🏆 Легендарная арена', type: 'theme', themeClass: 'theme-legendary-arena', icon: 'fas fa-crown' },
+                'theme_cosmic': { name: '🌌 Космический рейнджер', type: 'theme', themeClass: 'theme-cosmic', icon: 'fas fa-meteor' },
+                'theme_ninja': { name: '🥷 Тень ниндзя', type: 'theme', themeClass: 'theme-ninja', icon: 'fas fa-mask' },
+                'theme_magical': { name: '🔮 Академия магии', type: 'theme', themeClass: 'theme-magical', icon: 'fas fa-hat-wizard' },
+                'icon_warrior': { name: '⚔️ Воин', type: 'icon', icon: 'fas fa-shield-alt' },
+                'icon_mage': { name: '🧙 Маг', type: 'icon', icon: 'fas fa-magic' },
+                'icon_rogue': { name: '🗡️ Разбойник', type: 'icon', icon: 'fas fa-khanda' },
+                'icon_king': { name: '👑 Король', type: 'icon', icon: 'fas fa-crown' },
+                'icon_dragon': { name: '🐉 Дракон', type: 'icon', icon: 'fas fa-dragon' },
+                'icon_phoenix': { name: '🔥 Феникс', type: 'icon', icon: 'fas fa-fire' }
+            };
+            
+            var themes = [];
+            var icons = [];
+            
+            for (var i = 0; i < purchasedItems.length; i++) {
+                var itemId = purchasedItems[i];
+                if (itemData[itemId]) {
+                    if (itemData[itemId].type === 'theme') {
+                        themes.push({ id: itemId, name: itemData[itemId].name, themeClass: itemData[itemId].themeClass, icon: itemData[itemId].icon });
+                    } else if (itemData[itemId].type === 'icon') {
+                        icons.push({ id: itemId, name: itemData[itemId].name, icon: itemData[itemId].icon });
+                    }
+                }
+            }
+            
+            var html = '';
+            
+            if (themes.length > 0) {
+                html += '<div class="items-section" style="margin-bottom: 30px;">' +
+                    '<h3 style="color: var(--text-primary); margin-bottom: 15px;">🎨 Мои темы</h3>' +
+                    '<div class="items-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px;">';
+                
+                for (var i = 0; i < themes.length; i++) {
+                    var theme = themes[i];
+                    var isActive = currentActiveTheme === theme.themeClass;
+                    html += '<div class="item-card ' + (isActive ? 'active' : '') + '" ' +
+                        'style="background: #1e2436; border-radius: 12px; padding: 15px; text-align: center; cursor: pointer; border: 2px solid ' + (isActive ? 'var(--primary)' : 'transparent') + ';" ' +
+                        'onclick="window.activateTheme(\'' + theme.themeClass + '\', \'' + theme.id + '\', \'' + theme.name.replace(/'/g, "\\'") + '\')">' +
+                        '<i class="' + theme.icon + '" style="font-size: 32px; color: var(--primary); margin-bottom: 10px;"></i>' +
+                        '<div style="font-weight: 600; color: #fff;">' + theme.name + '</div>' +
+                        '<div style="font-size: 12px; color: #888; margin-top: 5px;">' + (isActive ? '✓ Активна' : 'Нажмите для применения') + '</div>' +
+                        '</div>';
+                }
+                
+                html += '</div></div>';
+            }
+            
+            if (icons.length > 0) {
+                html += '<div class="items-section">' +
+                    '<h3 style="color: var(--text-primary); margin-bottom: 15px;">🖼️ Мои иконки</h3>' +
+                    '<div class="items-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 15px;">';
+                
+                for (var i = 0; i < icons.length; i++) {
+                    var icon = icons[i];
+                    html += '<div class="item-card" style="background: #1e2436; border-radius: 12px; padding: 15px; text-align: center;">' +
+                        '<i class="' + icon.icon + '" style="font-size: 32px; color: var(--primary);"></i>' +
+                        '<div style="font-size: 12px; color: #fff; margin-top: 8px;">' + icon.name + '</div>' +
+                        '</div>';
+                }
+                
+                html += '</div></div>';
+            }
+            
+            container.innerHTML = html;
+        };
+        
+        // Функция для отображения купленных тем
+        window.renderPurchasedThemes = function() {
+            var container = document.getElementById('purchasedThemesGrid');
+            if (!container) return;
+            
+            var purchasedItems = JSON.parse(localStorage.getItem('finapp_purchased_items') || '[]');
+            var currentActiveTheme = localStorage.getItem('finapp_active_theme');
+            
+            var themeItems = [
+                { id: 'theme_starter', name: '🌟 Стартовый набор', themeClass: 'theme-starter', preview: 'linear-gradient(135deg, #1e293b, #0f172a)' },
+                { id: 'theme_epic_battle', name: '⚔️ Эпическая битва', themeClass: 'theme-epic-battle', preview: 'linear-gradient(135deg, #dc2626, #f97316, #f59e0b)' },
+                { id: 'theme_legendary_arena', name: '🏆 Легендарная арена', themeClass: 'theme-legendary-arena', preview: 'linear-gradient(135deg, #fbbf24, #f59e0b, #d97706)' },
+                { id: 'theme_cosmic', name: '🌌 Космический рейнджер', themeClass: 'theme-cosmic', preview: 'linear-gradient(135deg, #2c3e50, #3498db, #8e44ad)' },
+                { id: 'theme_ninja', name: '🥷 Тень ниндзя', themeClass: 'theme-ninja', preview: 'linear-gradient(135deg, #1a1a2e, #16213e, #e94560)' },
+                { id: 'theme_magical', name: '🔮 Академия магии', themeClass: 'theme-magical', preview: 'linear-gradient(135deg, #8b5cf6, #a855f7, #d946ef)' }
+            ];
+            
+            var purchasedThemes = [];
+            for (var i = 0; i < themeItems.length; i++) {
+                if (purchasedItems.indexOf(themeItems[i].id) !== -1) {
+                    purchasedThemes.push(themeItems[i]);
+                }
+            }
+            
+            if (purchasedThemes.length === 0) {
+                container.innerHTML = '<div class="empty-state small" style="padding: 20px; text-align: center;">' +
+                    '<i class="fas fa-palette" style="font-size: 24px; color: #888; margin-bottom: 8px;"></i>' +
+                    '<p style="color: #888; font-size: 0.9rem;">Купите тему в магазине</p>' +
+                    '</div>';
+                return;
+            }
+            
+            var html = '';
+            for (var i = 0; i < purchasedThemes.length; i++) {
+                var theme = purchasedThemes[i];
+                var isActive = currentActiveTheme === theme.themeClass;
+                html += '<div class="theme-badge ' + (isActive ? 'active-theme' : '') + '" ' +
+                    'onclick="window.activateTheme(\'' + theme.themeClass + '\', \'' + theme.id + '\', \'' + theme.name.replace(/'/g, "\\'") + '\')" ' +
+                    'style="background: var(--bg-card); backdrop-filter: blur(12px); border-radius: 12px; padding: 12px; text-align: center; cursor: pointer; transition: all 0.3s ease; border: 1px solid ' + (isActive ? 'var(--primary)' : 'rgba(77, 163, 255, 0.2)') + '; position: relative;">' +
+                    '<div class="theme-preview" style="height: 50px; border-radius: 8px; margin-bottom: 8px; background: ' + theme.preview + ';"></div>' +
+                    '<div class="theme-name" style="font-weight: 600; color: var(--text-primary); font-size: 0.85rem;">' + theme.name + '</div>' +
+                    '<div class="theme-status" style="font-size: 0.7rem; color: var(--text-secondary); margin-top: 4px;">' + (isActive ? '✓ Активна' : 'Нажмите для применения') + '</div>' +
+                    (isActive ? '<div style="position: absolute; top: 5px; right: 8px; color: var(--success); font-size: 12px;">✓</div>' : '') +
+                    '</div>';
+            }
+            
+            container.innerHTML = html;
+        };
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            var balance = localStorage.getItem('finapp_balance') || '0';
+            var balanceElements = document.querySelectorAll('#fincoinCount, .fincoin-amount, #profileFincoin, .shop-amount, #shopBalance, #missionsFincoinAmount, #fincoinBalanceDisplay');
+            for (var i = 0; i < balanceElements.length; i++) {
+                if (balanceElements[i]) balanceElements[i].textContent = balance;
+            }
+            
+            // Загружаем активную тему
+            var savedTheme = localStorage.getItem('finapp_active_theme');
+            if (savedTheme) {
+                var themeClasses = ['theme-starter', 'theme-epic-battle', 'theme-legendary-arena', 'theme-cosmic', 'theme-ninja', 'theme-magical'];
+                for (var i = 0; i < themeClasses.length; i++) {
+                    if (themeClasses[i] === savedTheme) {
+                        document.documentElement.classList.add(savedTheme);
+                        break;
+                    }
+                }
+            }
+            
+            // Обновляем отображение
+            if (typeof window.renderMyItems === 'function') {
+                setTimeout(window.renderMyItems, 100);
+            }
+            if (typeof window.renderPurchasedThemes === 'function') {
+                setTimeout(window.renderPurchasedThemes, 100);
+            }
+        });
+    </script>
+    
+    <script>
+        (function() {
+            var isLoggedIn = localStorage.getItem('finapp_user_logged_in') === 'true';
+            var authPage = document.getElementById('authPage');
+            var mainApp = document.getElementById('mainApp');
+            
+            if (isLoggedIn) {
+                if (authPage) authPage.style.display = 'none';
+                if (mainApp) mainApp.style.display = 'block';
+            } else {
+                if (authPage) authPage.style.display = 'flex';
+                if (mainApp) mainApp.style.display = 'none';
+            }
+            
+            var guideSeen = localStorage.getItem('finapp_guide_seen') === 'true';
+            if (!guideSeen && isLoggedIn) {
+                setTimeout(function() {
+                    var onboardingModal = document.getElementById('onboardingModal');
+                    if (onboardingModal) {
+                        onboardingModal.classList.add('active');
+                        localStorage.setItem('finapp_guide_seen', 'true');
+                    }
+                }, 500);
+            }
+            
+            window.handleLogin = function() {
+                localStorage.setItem('finapp_user_logged_in', 'true');
+                localStorage.setItem('finapp_user_name', 'Пользователь');
+                if (authPage) authPage.style.display = 'none';
+                if (mainApp) mainApp.style.display = 'block';
+                
+                if (localStorage.getItem('finapp_guide_seen') !== 'true') {
+                    var onboardingModal = document.getElementById('onboardingModal');
+                    if (onboardingModal) {
+                        onboardingModal.classList.add('active');
+                        localStorage.setItem('finapp_guide_seen', 'true');
+                    }
+                }
+            };
+            
+            window.handleLogout = function() {
+                localStorage.removeItem('finapp_user_logged_in');
+                if (authPage) authPage.style.display = 'flex';
+                if (mainApp) mainApp.style.display = 'none';
+            };
+        })();
+    </script>
+    
+    <script type="module" src="auth.js"></script>
+    <script src="script.js"></script>
+    <script src="api.js"></script>
+    <script src="state.js"></script>
+    <script src="util.js"></script>
+    <script src="translation.js"></script>
+</body>
+</html>
